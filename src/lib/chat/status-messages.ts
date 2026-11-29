@@ -1,5 +1,5 @@
 /**
- * Customer status-update SMS copy (sent through the notify adapter; mocked without Termii keys).
+ * Customer status-update copy, emailed when the order has an email address (mocked without Resend keys).
  * Only meaningful milestones notify the customer; internal moves (e.g. back to in_chat) stay silent.
  */
 export function statusUpdateMessage(

@@ -3,7 +3,11 @@
 -- Bundle promo_price_kobo must be < price_kobo and must have a promo_ends_at.
 -- Flash deal ends_at must be > starts_at.
 -- Reviews rating 1-5, status 'approved', is_sample = true.
+-- Only runs where 20261122000300's sample catalogue exists (the live project); no-op elsewhere.
 
+DO $seed$
+BEGIN
+IF EXISTS (SELECT 1 FROM public.products WHERE slug = 'portable-car-vacuum') THEN
 INSERT INTO public.bundles (product_id, label, short_label, description, quantity, price_kobo, compare_at_kobo, tag, side_tag, note, is_popular, is_active, sort_order, promo_price_kobo, promo_ends_at)
 VALUES
   ((SELECT id FROM public.products WHERE slug = 'emergency-rechargeable-bulb'),
@@ -54,3 +58,5 @@ VALUES
    'Emeka N.', 'Enugu', 5,
    'The sound quality surprised me. Loud and clear with good bass. Used it at a beach party and it survived the sand and splashes. Great buy.',
    'approved', true, true);
+END IF;
+END $seed$;

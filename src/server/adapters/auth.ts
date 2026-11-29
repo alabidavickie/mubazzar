@@ -139,28 +139,27 @@ export async function signInWithPassword(email: string, password: string): Promi
 const otpHash = (identifier: string, code: string) =>
   createHash("sha256").update(`${env.authSecret()}:${identifier}:${code}`).digest("hex");
 
-/** True when the phone/email belongs to a staff, rider or admin account (password-only). */
+/** True when the email belongs to a staff, rider or admin account (password-only). */
 export async function isPasswordOnlyIdentifier(identifier: string): Promise<boolean> {
-  const col = identifier.includes("@") ? "lower(p.email)" : "p.phone";
   const rows = await asService((q) =>
-    q.query<{ n: number }>(`select count(*)::int as n from public.profiles p where ${col} = $1 and p.role <> 'customer'`, [
-      identifier.includes("@") ? identifier.toLowerCase() : identifier,
+    q.query<{ n: number }>(`select count(*)::int as n from public.profiles p where lower(p.email) = $1 and p.role <> 'customer'`, [
+      identifier.toLowerCase(),
     ]),
   );
   return (rows[0]?.n ?? 0) > 0;
 }
 
-/** Sends a 6-digit code to a phone (E.164) or email. Returns devCode only outside production. */
+/** Emails a 6-digit login code. Sign-in is email-only (the site sends no SMS). Returns devCode only outside production. */
 export async function requestOtp(identifier: string): Promise<{ ok: true; devCode?: string } | { ok: false; error: string }> {
-  const isEmail = identifier.includes("@");
+  if (!identifier.includes("@")) return { ok: false, error: "Enter a valid email address" };
   // Staff/partner accounts must use their password: never send them a login code (and don't reveal
   // that the account exists — respond exactly as for a successful send).
   if (await isPasswordOnlyIdentifier(identifier)) return { ok: true };
   if (services.supabaseAuth) {
-    const res = await supabaseFetch("otp", isEmail ? { email: identifier, create_user: true } : { phone: identifier, create_user: true });
+    const res = await supabaseFetch("otp", { email: identifier, create_user: true });
     if (res.ok) return { ok: true };
     const body = (await res.json().catch(() => null)) as { error_code?: string } | null;
-    // The code (never the person's email/phone) goes to the server log so a misconfigured Supabase project is easy to diagnose.
+    // The code (never the person's email) goes to the server log so a misconfigured Supabase project is easy to diagnose.
     console.error("[auth] Supabase refused to send a login code:", res.status, body?.error_code ?? "unknown");
     return { ok: false, error: otpRequestError(res.status, body?.error_code) };
   }
@@ -173,7 +172,7 @@ export async function requestOtp(identifier: string): Promise<{ ok: true; devCod
     );
   });
   await notify({
-    channel: isEmail ? "email" : "sms",
+    channel: "email",
     to: identifier,
     template: "otp",
     ...loginCodeMessage(code),
@@ -182,9 +181,9 @@ export async function requestOtp(identifier: string): Promise<{ ok: true; devCod
 }
 
 export async function verifyOtp(identifier: string, code: string, fullName?: string): Promise<AuthResult> {
-  const isEmail = identifier.includes("@");
+  if (!identifier.includes("@")) return { ok: false, error: "That code is wrong or has expired" };
   if (services.supabaseAuth) {
-    const res = await supabaseFetch("verify", isEmail ? { email: identifier, token: code, type: "email" } : { phone: identifier, token: code, type: "sms" });
+    const res = await supabaseFetch("verify", { email: identifier, token: code, type: "email" });
     if (!res.ok) return { ok: false, error: "That code is wrong or has expired" };
     const json = (await res.json()) as { user?: { id: string; email?: string } };
     if (!json.user) return { ok: false, error: "That code is wrong or has expired" };
@@ -208,14 +207,13 @@ export async function verifyOtp(identifier: string, code: string, fullName?: str
     }
     const consumed = await q.query("update auth.otp_codes set consumed_at = now() where id = $1 and consumed_at is null returning id", [row.id]);
     if (!consumed.length) return { ok: false as const, error: "That code is wrong or has expired" };
-    const col = isEmail ? "email" : "phone";
     const existing = await q.query<{ id: string; email: string | null }>(
-      `select id, email from auth.users where ${col} = $1`,
+      `select id, email from auth.users where email = $1`,
       [identifier],
     );
     if (existing[0]) return { ok: true as const, userId: existing[0].id, email: existing[0].email };
     const created = await q.query<{ id: string; email: string | null }>(
-      `insert into auth.users (${col}, raw_user_meta_data) values ($1, $2) returning id, email`,
+      `insert into auth.users (email, raw_user_meta_data) values ($1, $2) returning id, email`,
       [identifier, { full_name: fullName ?? null }],
     );
     return { ok: true as const, userId: created[0]!.id, email: created[0]!.email };

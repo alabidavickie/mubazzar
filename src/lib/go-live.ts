@@ -11,7 +11,7 @@ export interface GoLiveInput {
   supportWhatsapp: string;
   enabledChannelHandles: string[];
   bankAccounts: { accountNumber: string }[];
-  adminAlerts: { emails: string[]; phones: string[] };
+  adminAlerts: { emails: string[] };
   showSampleReviews: boolean;
   siteUrl: string;
   services: { supabaseAuth: boolean; email: boolean; metaCapi: boolean };
@@ -45,12 +45,12 @@ export function goLiveChecks(i: GoLiveInput): GoLiveItem[] {
     add({ key: "bank", severity: "recommended", title: "Bank account is a placeholder (0000000000)", detail: "Customers pay on delivery, so a bank account is optional. Enter your real one or remove it. The placeholder is hidden from staff.", href: "/admin/chat-payments" });
   }
   if (i.adminAlerts.emails.some((e) => /@mubazzar\.test$/i.test(e))) {
-    add({ key: "alerts-test", severity: "blocker", title: "New-order alerts go to a test address", detail: "Replace it with your real email and phone so you hear about every order.", href: "/admin/chat-payments" });
-  } else if (i.adminAlerts.emails.length === 0 && i.adminAlerts.phones.length === 0) {
-    add({ key: "alerts-empty", severity: "blocker", title: "Nobody is set to receive new-order alerts", detail: "Add an email and/or phone number under New-order alerts.", href: "/admin/chat-payments" });
+    add({ key: "alerts-test", severity: "blocker", title: "New-order alerts go to a test address", detail: "Replace it with your real email so you hear about every order.", href: "/admin/chat-payments" });
+  } else if (i.adminAlerts.emails.length === 0) {
+    add({ key: "alerts-empty", severity: "blocker", title: "Nobody is set to receive new-order alerts", detail: "Add an email address under New-order alerts.", href: "/admin/chat-payments" });
   }
   if (/^https?:\/\/localhost/i.test(i.siteUrl)) {
-    add({ key: "site-url", severity: "blocker", title: "Site address (NEXT_PUBLIC_SITE_URL) is not set", detail: "Search results, the sitemap and tracking links in SMS would point to localhost.", href: null });
+    add({ key: "site-url", severity: "blocker", title: "Site address (NEXT_PUBLIC_SITE_URL) is not set", detail: "Search results, the sitemap and tracking links in emails would point to localhost.", href: null });
   }
   if (!i.services.supabaseAuth) {
     add({ key: "supabase", severity: "blocker", title: "Supabase keys are missing", detail: "Sign-in, accounts and file uploads need NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY.", href: null });

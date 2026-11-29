@@ -77,7 +77,7 @@ export default async function PrivacyPage() {
           <ul>
             <li>Dispatch riders and delivery partners — only the details needed to deliver your order.</li>
             <li>Hosting and database providers that store our data securely on our behalf.</li>
-            <li>Messaging providers (WhatsApp, SMS and email) used to send your order updates.</li>
+            <li>Messaging providers (WhatsApp and email) used to send your order updates.</li>
             <li>Meta (Facebook/Instagram), when ad measurement is enabled — hashed contact details only.</li>
             <li>Authorities, when the law requires it.</li>
           </ul>

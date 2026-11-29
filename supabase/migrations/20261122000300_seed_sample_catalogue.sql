@@ -3,7 +3,14 @@
 -- perk_style only allows 'gold' or 'neutral'.
 -- image_badge_style allows 'navy','emerald','gold','bronze','red'.
 -- search_vector is auto-generated, not inserted manually.
+--
+-- Data patch for the live project only. A fresh database (local PGlite, tests, a new Supabase
+-- project) has no categories yet at migration time and gets its catalogue from the seed
+-- (src/server/db/seed), and an already-seeded database has products: skip in both cases.
 
+DO $seed$
+BEGIN
+IF EXISTS (SELECT 1 FROM public.categories) AND NOT EXISTS (SELECT 1 FROM public.products) THEN
 WITH new_products AS (
   INSERT INTO public.products (slug, name, short_description, description, category_id, price_kobo, compare_at_kobo, sku, tags, image_badge, image_badge_style, image_badge_icon, perk_text, perk_icon, perk_style, delivery_note, delivery_note_icon, pod_available, warranty_months, specs, is_active, curated_rank, curated_label, seo_title, seo_description, rating_avg, review_count, sold_count)
   VALUES
@@ -113,3 +120,5 @@ SELECT
   CASE h.code WHEN 'lagos' THEN 5 WHEN 'abuja' THEN 3 WHEN 'warehouse' THEN 8 END
 FROM new_products p
 CROSS JOIN public.hubs h;
+END IF;
+END $seed$;

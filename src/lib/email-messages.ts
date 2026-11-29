@@ -51,13 +51,12 @@ export function newOrderEmail(o: NewOrderInfo): { subject: string; body: string 
   return { subject: `New order ${o.orderNumber}: ${o.customerName}, ${formatNaira(o.totalKobo)}`, body: lines.join("\n") };
 }
 
-/** Short version of the same alert for SMS. */
-export function newOrderSms(o: NewOrderInfo): string {
-  return `MUBAZZAR new order ${o.orderNumber} from ${o.customerName} (${o.phoneLocal}), ${formatNaira(o.totalKobo)} to ${o.state}. Message them on WhatsApp to confirm.`;
-}
-
-export function customerOrderReceivedSms(orderNumber: string, totalKobo: number): string {
-  return `MUBAZZAR: we got your order ${orderNumber} (${formatNaira(totalKobo)}). We will message you on WhatsApp to confirm it and the delivery fee. You pay on delivery. We never ask for your card PIN or OTP.`;
+/** Email to a customer who gave an email address: their order arrived and what happens next. */
+export function customerOrderReceivedEmail(orderNumber: string, totalKobo: number): { subject: string; body: string } {
+  return {
+    subject: `We got your order ${orderNumber}`,
+    body: `Thank you! We got your MUBAZZAR order ${orderNumber} (${formatNaira(totalKobo)}).\n\nWe will message you on WhatsApp to confirm it and the delivery fee. You pay on delivery.\n\nWe never ask for your card PIN or login code.`,
+  };
 }
 
 export function loginCodeMessage(code: string): { subject: string; body: string } {

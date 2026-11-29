@@ -16,7 +16,7 @@ export default async function ChatPaymentsSettings() {
     await q.query<{ code: string; name: string }>("select code, name from public.hubs where is_active order by sort_order"),
   ]);
   const s = await getSettingsMap(session, ["whatsapp_routing", "chat_templates", "bank_accounts", "auto_cancel_hours", "follow_up_after_hours", "admin_alerts"]);
-  const alerts = (s.admin_alerts ?? {}) as { emails?: string[]; phones?: string[] };
+  const alerts = (s.admin_alerts ?? {}) as { emails?: string[] };
   const tpl = "Placeholders: {order_number} {items} {subtotal} {delivery} {total} {state} {customer_name} {first_name} {address} {city} {phone}";
   return (
     <div className="flex flex-col gap-4">
@@ -65,8 +65,8 @@ export default async function ChatPaymentsSettings() {
         settingKey="admin_alerts"
         title="New-order alerts"
         kind="object"
-        fields={[{ name: "emails", label: "Emails (comma separated)" }, { name: "phones", label: "SMS numbers (comma separated)" }]}
-        initial={{ emails: (alerts.emails ?? []).join(", "), phones: (alerts.phones ?? []).join(", ") }}
+        fields={[{ name: "emails", label: "Emails (comma separated)" }]}
+        initial={{ emails: (alerts.emails ?? []).join(", ") }}
       />
     </div>
   );

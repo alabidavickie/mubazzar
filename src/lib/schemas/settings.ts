@@ -66,7 +66,7 @@ export const SETTING_SCHEMAS = {
   }).transform((t) => Object.fromEntries(Object.entries(t).filter(([, v]) => v))),
   auto_cancel_hours: z.coerce.number().int().min(6, "At least 6 hours.").max(720),
   follow_up_after_hours: z.coerce.number().int().min(1).max(240),
-  admin_alerts: z.object({ emails: list(z.email()), phones: list(phone) }),
+  admin_alerts: z.object({ emails: list(z.email()) }),
 } as const;
 
 export type SettingKey = keyof typeof SETTING_SCHEMAS;

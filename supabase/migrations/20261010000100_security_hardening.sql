@@ -391,7 +391,7 @@ begin
 end $$;
 
 -- ─── L11: server-side session revocation ────────────────────────────────────
-alter table public.profiles add column sessions_revoked_at timestamptz;
+alter table public.profiles add column if not exists sessions_revoked_at timestamptz;
 
 -- ─── L12: order tracking only through the app (rate-limited server action) ──
 revoke execute on function public.track_order(text, text) from public, anon, authenticated;

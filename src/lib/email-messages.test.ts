@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { customerOrderReceivedSms, loginCodeMessage, newOrderEmail, newOrderSms } from "./email-messages";
+import { customerOrderReceivedEmail, loginCodeMessage, newOrderEmail } from "./email-messages";
 
 const o = {
   orderNumber: "MBZ-7K2QPA", customerName: "Babatunde Adeyemi", phoneLocal: "0813 586 6735", waLink: "https://wa.me/2348135866735",
@@ -20,9 +20,11 @@ describe("emails", () => {
   it("warns about a possible repeat order", () => {
     expect(newOrderEmail({ ...o, possibleDuplicate: true }).body).toContain("may be a repeat");
   });
-  it("keeps the SMS and customer texts short and clear", () => {
-    expect(newOrderSms(o)).toContain("Message them on WhatsApp");
-    expect(customerOrderReceivedSms("MBZ-7K2QPA", 4_800_000)).toContain("You pay on delivery");
+  it("tells the customer their order arrived and that they pay on delivery", () => {
+    const m = customerOrderReceivedEmail("MBZ-7K2QPA", 4_800_000);
+    expect(m.subject).toBe("We got your order MBZ-7K2QPA");
+    expect(m.body).toContain("You pay on delivery");
+    expect(m.body).toContain("WhatsApp");
   });
   it("puts the code first in the login email", () => {
     const m = loginCodeMessage("123456");

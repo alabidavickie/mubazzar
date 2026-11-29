@@ -1,5 +1,6 @@
 import "server-only";
-import { customerOrderReceivedSms, newOrderEmail, newOrderSms, type NewOrderInfo } from "@/lib/email-messages";
+import { newOrderEmail, type NewOrderInfo } from "@/lib/email-messages";
+import { notifyCustomerOfOrder } from "./order-notify";
 import { absoluteUrl } from "@/lib/site";
 import { formatNgPhoneLocal } from "@/lib/phone";
 import { asService, parseAppError } from "../db";
@@ -19,6 +20,8 @@ export interface RequestContext {
   ip: string | null;
   userAgent: string | null;
   userId?: string | null;
+  /** Signed-in customer's email, saved on the order so they get order emails (the site sends no SMS). */
+  email?: string | null;
   url?: string | null;
 }
 
@@ -115,6 +118,7 @@ export async function placeOrder(raw: OrderSubmissionInput | unknown, ctx: Reque
   const base = {
     idempotency_key: input.idempotencyKey,
     user_id: ctx.userId ?? null,
+    email: ctx.email ?? null,
     source: input.source,
     landing_page_id: input.landingPageId ?? null,
     customer_name: input.customerName,
@@ -215,7 +219,7 @@ async function afterOrderCreated(orderId: string, eventId: string, ctx: RequestC
       ],
     ),
   );
-  const alerts = await getPrivateSetting<{ emails?: string[]; phones?: string[] }>("admin_alerts", {});
+  const alerts = await getPrivateSetting<{ emails?: string[] }>("admin_alerts", {});
   const info: NewOrderInfo = {
     orderNumber: view.orderNumber,
     customerName: view.customerName,
@@ -237,14 +241,7 @@ async function afterOrderCreated(orderId: string, eventId: string, ctx: RequestC
     ...(alerts.emails ?? []).map((to) =>
       notify({ channel: "email", to, template: "admin_new_order", subject: email.subject, body: email.body, orderId }),
     ),
-    ...(alerts.phones ?? []).map((to) => notify({ channel: "sms", to, template: "admin_new_order", body: newOrderSms(info), orderId })),
-    notify({
-      channel: "sms",
-      to: view.phoneE164,
-      template: "customer_order_received",
-      body: customerOrderReceivedSms(view.orderNumber, view.totalKobo),
-      orderId,
-    }),
+    notifyCustomerOfOrder(orderId),
     sendCapiEvent({
       eventName: "Lead",
       eventId,

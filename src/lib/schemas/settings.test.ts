@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { SETTING_SCHEMAS, isSettingKey } from "./settings";
 
 describe("setting schemas", () => {
-  it("normalises phones and comma lists", () => {
-    const a = SETTING_SCHEMAS.admin_alerts.parse({ emails: "a@x.ng, b@x.ng", phones: "0803 000 0001\n08120008899" });
-    expect(a).toEqual({ emails: ["a@x.ng", "b@x.ng"], phones: ["+2348030000001", "+2348120008899"] });
+  it("normalises phones and comma lists; new-order alerts are email-only", () => {
+    const a = SETTING_SCHEMAS.admin_alerts.parse({ emails: "a@x.ng, b@x.ng", phones: "0803 000 0001" });
+    expect(a).toEqual({ emails: ["a@x.ng", "b@x.ng"] });
     expect(SETTING_SCHEMAS.support.parse({ whatsapp: "08120008899", phone: "+2348120008899", hours: "8-8", email: "s@x.ng" }).whatsapp).toBe("+2348120008899");
   });
   it("lets the admin leave the support email empty (it is then hidden on the site)", () => {

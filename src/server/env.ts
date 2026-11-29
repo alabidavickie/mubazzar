@@ -57,5 +57,5 @@ export const services = {
 };
 
 if (env.isProd && env.siteUrl.startsWith("http://localhost")) {
-  console.warn("[mubazzar] NEXT_PUBLIC_SITE_URL is not set — canonical URLs, the sitemap and SMS tracking links will point at localhost.");
+  console.warn("[mubazzar] NEXT_PUBLIC_SITE_URL is not set — canonical URLs, the sitemap and email tracking links will point at localhost.");
 }

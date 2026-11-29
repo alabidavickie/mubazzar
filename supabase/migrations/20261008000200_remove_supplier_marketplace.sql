@@ -10,7 +10,11 @@ alter policy products_read on public.products using (is_active or public.is_staf
 
 -- 2. Nobody may hold the retired role. Any leftover supplier accounts become ordinary customers.
 update public.profiles set role = 'customer' where role = 'supplier';
-alter table public.profiles add constraint profiles_no_supplier_role check (role <> 'supplier');
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'profiles_no_supplier_role') then
+    alter table public.profiles add constraint profiles_no_supplier_role check (role <> 'supplier');
+  end if;
+end $$;
 
 -- 3. Remove the feature itself: approval functions, submissions, applications, the product→supplier link and its status type.
 drop function if exists public.review_supplier(uuid, boolean, text);

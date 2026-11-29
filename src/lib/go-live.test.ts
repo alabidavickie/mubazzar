@@ -6,7 +6,7 @@ const ready: GoLiveInput = {
   supportWhatsapp: "+2348033334444",
   enabledChannelHandles: ["+2348033334444", "mubazzar.ng"],
   bankAccounts: [{ accountNumber: "0123456789" }],
-  adminAlerts: { emails: ["owner@mubazzar.ng"], phones: ["+2348033334444"] },
+  adminAlerts: { emails: ["owner@mubazzar.ng"] },
   showSampleReviews: false,
   siteUrl: "https://mubazzar.ng",
   services: { supabaseAuth: true, email: true, metaCapi: true },
@@ -25,15 +25,15 @@ describe("goLiveChecks", () => {
     expect(keys({ bankAccounts: [] })).toEqual([]);
   });
   it("flags test or empty new-order alert recipients", () => {
-    expect(keys({ adminAlerts: { emails: ["admin@mubazzar.test"], phones: [] } })).toEqual(["alerts-test"]);
-    expect(keys({ adminAlerts: { emails: [], phones: [] } })).toEqual(["alerts-empty"]);
+    expect(keys({ adminAlerts: { emails: ["admin@mubazzar.test"] } })).toEqual(["alerts-test"]);
+    expect(keys({ adminAlerts: { emails: [] } })).toEqual(["alerts-empty"]);
   });
   it("flags a localhost site address and missing Supabase keys as blockers", () => {
     const r = goLiveChecks({ ...ready, siteUrl: "http://localhost:3000", services: { ...ready.services, supabaseAuth: false } });
     expect(r.map((x) => [x.key, x.severity])).toEqual([["site-url", "blocker"], ["supabase", "blocker"]]);
   });
   it("lists blockers before recommendations", () => {
-    const r = goLiveChecks({ ...ready, showSampleReviews: true, services: { ...ready.services, email: false }, adminAlerts: { emails: [], phones: [] } });
+    const r = goLiveChecks({ ...ready, showSampleReviews: true, services: { ...ready.services, email: false }, adminAlerts: { emails: [] } });
     expect(r.map((x) => x.severity)).toEqual(["blocker", "recommended", "recommended"]);
   });
   it("the seed's demo numbers are exactly the ones this check knows about", () => {

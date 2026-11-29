@@ -2,7 +2,7 @@ import "server-only";
 import { asService } from "../db";
 import { env, services } from "../env";
 
-export type NotifyChannel = "sms" | "email" | "whatsapp";
+export type NotifyChannel = "email" | "whatsapp";
 
 export interface Notification {
   channel: NotifyChannel;

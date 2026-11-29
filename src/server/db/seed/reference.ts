@@ -124,7 +124,7 @@ export const SETTINGS: { key: string; value: unknown; isPublic: boolean; descrip
   { key: "follow_up_after_hours", value: 12, isPublic: false, description: "Show unpaid orders in the staff follow-up list after N hours" },
   {
     key: "admin_alerts",
-    value: { emails: ["admin@mubazzar.test"], phones: ["+2348030000001"] },
+    value: { emails: ["admin@mubazzar.test"] },
     isPublic: false,
     description: "Who receives new-order alerts",
   },

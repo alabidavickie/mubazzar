@@ -56,7 +56,7 @@ export async function passwordLoginAction(_prev: AuthState, form: FormData): Pro
 }
 
 function normaliseIdentifier(raw: string): { ok: true; value: string } | { ok: false; error: string } {
-  // Customers sign in with an email code only (no phone-number sign-in, so no SMS to pay for or abuse).
+  // Customers sign in with an email code only. The site sends no SMS.
   const email = z.email().safeParse(raw.trim().toLowerCase());
   return email.success ? { ok: true, value: email.data } : { ok: false, error: "Enter a valid email address" };
 }

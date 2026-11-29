@@ -13,6 +13,7 @@ export async function submitOrderAction(input: OrderSubmissionInput): Promise<Pl
     ip,
     userAgent: h.get("user-agent"),
     userId: session?.role === "customer" ? session.userId : null,
+    email: session?.role === "customer" ? session.email : null,
     url: h.get("referer"),
   });
 }

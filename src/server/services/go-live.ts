@@ -13,12 +13,12 @@ export async function getGoLiveChecks(session: Session): Promise<GoLiveItem[]> {
     asUser(session.userId, (q) => q.query<{ handle: string }>("select handle from public.chat_channels where is_enabled and kind = 'whatsapp'")),
   ]);
   const support = (s.support ?? {}) as { whatsapp?: string };
-  const alerts = (s.admin_alerts ?? {}) as { emails?: string[]; phones?: string[] };
+  const alerts = (s.admin_alerts ?? {}) as { emails?: string[] };
   return goLiveChecks({
     supportWhatsapp: support.whatsapp ?? "",
     enabledChannelHandles: channels.map((c) => c.handle),
     bankAccounts: Array.isArray(s.bank_accounts) ? (s.bank_accounts as { accountNumber: string }[]) : [],
-    adminAlerts: { emails: alerts.emails ?? [], phones: alerts.phones ?? [] },
+    adminAlerts: { emails: alerts.emails ?? [] },
     showSampleReviews: s.show_sample_reviews === true,
     siteUrl: env.siteUrl,
     services,
