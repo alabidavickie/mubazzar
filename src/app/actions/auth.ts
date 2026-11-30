@@ -13,7 +13,7 @@ import {
 } from "@/server/adapters/auth";
 import { hashIp, peekRateLimit, rateLimit, resetRateLimit } from "@/server/adapters/rate-limit";
 import { asService } from "@/server/db";
-import { homeForRole, type AppRole } from "@/server/session";
+import { afterLoginPath, type AppRole } from "@/server/session";
 import { safeRedirectPath } from "@/lib/safe-redirect";
 
 export type AuthState = { error?: string; step?: "code"; identifier?: string; devCode?: string } | null;
@@ -52,7 +52,7 @@ export async function passwordLoginAction(_prev: AuthState, form: FormData): Pro
   }
   await createSessionCookie({ sub: res.userId, email: res.email });
   const role = await roleOf(res.userId);
-  redirect(safeNext(form.get("next")) ?? homeForRole(role));
+  redirect(afterLoginPath(role, safeNext(form.get("next"))));
 }
 
 function normaliseIdentifier(raw: string): { ok: true; value: string } | { ok: false; error: string } {
@@ -96,7 +96,7 @@ export async function verifyOtpAction(_prev: AuthState, form: FormData): Promise
   // Once the owner proves they hold the email, their request budget starts fresh (an attacker can't verify, so their requests keep counting).
   await resetRateLimit(`otp:id:${id.value}`);
   await createSessionCookie({ sub: res.userId, email: res.email });
-  redirect(safeNext(form.get("next")) ?? homeForRole(role));
+  redirect(afterLoginPath(role, safeNext(form.get("next"))));
 }
 
 export async function logoutAction(): Promise<void> {

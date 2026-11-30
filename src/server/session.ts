@@ -56,6 +56,18 @@ export async function requireRole(roles: AppRole[], nextPath = "/"): Promise<Ses
   return s;
 }
 
+/**
+ * Where to send someone after sign-in: the page they came from, unless their role can't open it (e.g. a customer
+ * signing in on a login page that remembered /admin from an earlier staff session), then their own home.
+ */
+export function afterLoginPath(role: AppRole, next: string | null | undefined): string {
+  const home = homeForRole(role);
+  if (!next) return home;
+  if (next.startsWith("/admin") && !STAFF_ROLES.includes(role)) return home;
+  if (next.startsWith("/dispatch") && role !== "dispatcher") return home;
+  return next;
+}
+
 export function homeForRole(role: AppRole): string {
   switch (role) {
     case "admin":
