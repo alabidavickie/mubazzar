@@ -3,6 +3,8 @@ import type { Db, Queryable, SqlParam } from "./types-core";
 // int8 → number (kobo fits comfortably in 2^53), numeric → number.
 const INT8_OID = 20;
 const NUMERIC_OID = 1700;
+const JSON_OID = 114;
+const JSONB_OID = 3802;
 
 function toNumber(v: string | number | bigint | null): number | null {
   if (v === null || v === undefined) return null;
@@ -52,6 +54,7 @@ export async function createPostgresDb(url: string): Promise<Db> {
     types: {
       bigint: { to: INT8_OID, from: [INT8_OID], serialize: (x: number) => String(x), parse: (x: string) => Number(x) },
       numeric: { to: NUMERIC_OID, from: [NUMERIC_OID], serialize: (x: number) => String(x), parse: (x: string) => Number(x) },
+      json: { to: JSON_OID, from: [JSON_OID, JSONB_OID], serialize: serializeJsonParam, parse: (x: string) => JSON.parse(x) },
     },
   });
 
@@ -77,9 +80,20 @@ export async function createPostgresDb(url: string): Promise<Db> {
   };
 }
 
-function normaliseParam(p: SqlParam): unknown {
+/** Plain objects go in as JSON text (the SQL casts with ::jsonb, or the column is jsonb). */
+export function normaliseParam(p: SqlParam): unknown {
   if (p instanceof Date) return p.toISOString();
   if (typeof p === "bigint") return p.toString();
   if (p !== null && typeof p === "object" && !Array.isArray(p)) return JSON.stringify(p);
   return p;
+}
+
+/**
+ * postgres.js json/jsonb serializer. With prepare:false postgres.js asks the server for each parameter's type and
+ * then runs its json serializer, whose default is JSON.stringify. Every jsonb parameter here is already JSON text
+ * (normaliseParam, or JSON.stringify at the call site), so the default turned it into a JSON *string*: create_order
+ * then saw no "state" and rejected every order on the live site. Text is sent as-is, like PGlite does.
+ */
+export function serializeJsonParam(x: unknown): string {
+  return typeof x === "string" ? x : JSON.stringify(x);
 }
