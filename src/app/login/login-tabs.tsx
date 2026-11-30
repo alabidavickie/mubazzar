@@ -13,7 +13,7 @@ export function LoginTabs({ next }: { next: string }) {
       <div role="tablist" aria-label="Sign-in method" className="mb-4 grid grid-cols-2 rounded-lg bg-surface-container p-1">
         {(
           [
-            ["customer", "Customer (code)"],
+            ["customer", "Customers"],
             ["staff", "Staff & riders"],
           ] as const
         ).map(([key, label]) => (
@@ -85,7 +85,7 @@ function OtpForm({ next }: { next: string }) {
         </label>
         <ErrorText state={requestState} />
         <Button type="submit" size="lg" block disabled={requesting}>
-          {requesting ? "Sending…" : "Send login code"}
+          {requesting ? "Sending…" : "Email me a code"}
         </Button>
       </form>
     );
@@ -96,7 +96,8 @@ function OtpForm({ next }: { next: string }) {
       <input type="hidden" name="identifier" value={identifier} />
       <input type="hidden" name="next" value={next} />
       <p className="text-body-sm text-ink-muted">
-        We sent a 6-digit code to <strong className="text-ink">{identifier}</strong>.
+        We sent a login code to <strong className="text-ink">{identifier}</strong>. Type it below (check spam if it
+        isn&apos;t there in a minute).
       </p>
       {requestState?.devCode ? (
         <p className="rounded-lg bg-gold-soft/30 p-2 text-body-sm text-bronze-ink">
@@ -105,7 +106,7 @@ function OtpForm({ next }: { next: string }) {
       ) : null}
       <label className="flex flex-col gap-1 text-label-md font-semibold text-navy" htmlFor="otp-code">
         Login code
-        <Input id="otp-code" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required />
+        <Input id="otp-code" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={10} required />
       </label>
       <ErrorText state={verifyState} />
       <Button type="submit" size="lg" block disabled={verifying}>

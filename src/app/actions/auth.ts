@@ -77,7 +77,8 @@ export async function verifyOtpAction(_prev: AuthState, form: FormData): Promise
   const code = String(form.get("code") ?? "").replace(/\D/g, "");
   const id = normaliseIdentifier(identifier);
   if (!id.ok) return { error: id.error };
-  if (code.length !== 6) return { step: "code", identifier: id.value, error: "Enter the 6-digit code" };
+  // Supabase sends 6–10 digit codes depending on the project's "Email OTP Length" setting (new projects default to 8).
+  if (code.length < 6 || code.length > 10) return { step: "code", identifier: id.value, error: "Enter the code from your email" };
   const ip = hashIp(await clientIp());
   // Limit per identifier regardless of IP (rotating IPs can't buy more guesses) and per IP.
   const [byId, byIp] = await Promise.all([

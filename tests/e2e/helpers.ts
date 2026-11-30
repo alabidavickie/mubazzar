@@ -36,7 +36,7 @@ export async function loginCustomer(page: Page) {
   await assignClientIp(page);
   await page.goto("/login");
   await page.getByLabel("Email", { exact: true }).fill(ACCOUNTS.customer.email);
-  await page.getByRole("button", { name: /Send login code/ }).click();
+  await page.getByRole("button", { name: /Email me a code/ }).click();
   await page.getByLabel("Login code").fill(MOCK_OTP);
   await page.getByRole("button", { name: /^sign in$/i }).click();
   await page.waitForURL((u) => !u.pathname.startsWith("/login"));

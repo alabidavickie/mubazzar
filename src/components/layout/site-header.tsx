@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/icons/icon";
 import { CartLink } from "./cart-link";
+import { AccountLink } from "./account-link";
 import { buildWhatsAppLink } from "@/lib/chat/links";
 import type { CategoryData } from "@/server/services/catalog";
 
@@ -14,13 +15,11 @@ export function SiteHeader({
   categories,
   supportWhatsApp,
   pageLabel,
-  signedIn,
 }: {
   promoStrip: string;
   categories: CategoryData[];
   supportWhatsApp: string;
   pageLabel?: string;
-  signedIn?: boolean;
 }) {
   const waHref = buildWhatsAppLink(supportWhatsApp, "Hello MUBAZZAR, I need help with an order.");
   return (
@@ -58,13 +57,7 @@ export function SiteHeader({
             <Icon name="chat" />
           </a>
           <CartLink />
-          <Link
-            href={signedIn ? "/account" : "/login"}
-            aria-label={signedIn ? "My account" : "Sign in"}
-            className="flex size-11 items-center justify-center text-navy"
-          >
-            <Icon name="account_circle" className="text-[1.75rem]" />
-          </Link>
+          <AccountLink />
         </nav>
       </div>
 

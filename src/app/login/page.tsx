@@ -25,9 +25,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <span className="font-display text-headline-md font-extrabold tracking-wider text-navy">MUBAZZAR</span>
       </Link>
       <div className="rounded-2xl bg-card p-5 shadow-raised">
-        <h1 className="mb-1 text-headline-sm font-bold text-navy">Sign in</h1>
+        <h1 className="mb-1 text-headline-sm font-bold text-navy">Sign in or create an account</h1>
         <p className="mb-4 text-body-sm text-ink-muted">
-          Customers sign in with a code we email them. Staff and riders use email and password.
+          New here? Enter your email and we&apos;ll send you a login code. Your account is created automatically, with no
+          password to remember. Staff and riders use email and password.
         </p>
         {error === "forbidden" ? (
           <p role="alert" className="mb-3 rounded-lg bg-urgent-soft p-3 text-body-sm font-semibold text-urgent-ink">
