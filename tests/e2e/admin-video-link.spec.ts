@@ -12,6 +12,7 @@ test("admin: paste a Facebook video link → recognised → plays on the product
   await admin.locator('a[href^="/admin/products/"]').filter({ hasText: /Solar Wall Light|Solar/ }).first().click();
   await admin.waitForURL(/\/admin\/products\/[0-9a-f-]{36}/);
 
+  await admin.locator('details[aria-label="Demo video"]').evaluate((d) => ((d as HTMLDetailsElement).open = true));
   const field = admin.getByLabel(/^Video link/);
   const status = admin.getByTestId("video-link-status");
 

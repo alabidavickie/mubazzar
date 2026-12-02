@@ -4,7 +4,7 @@ import { signedInPage } from "./admin-helpers";
 
 const PAGES = [
   "/admin", "/admin/orders", "/admin/analytics", "/admin/products", "/admin/inventory", "/admin/categories", "/admin/flash-deals",
-  "/admin/landing-pages", "/admin/reviews", "/admin/homepage", "/admin/delivery", "/admin/chat-payments", "/admin/team", "/admin/audit",
+  "/admin/landing-pages", "/admin/reviews", "/admin/homepage", "/admin/delivery", "/admin/chat-payments", "/admin/team", "/admin/audit", "/admin/more",
 ];
 
 test.describe("admin settings", () => {

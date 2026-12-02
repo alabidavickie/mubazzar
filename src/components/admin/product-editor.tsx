@@ -22,7 +22,38 @@ export interface EditorImage {
 
 const EMPTY_BUNDLE: Bundle = { id: null, label: "", shortLabel: "", description: "", quantity: 1, price: "", compareAt: "", promoPrice: "", promoEndsAt: "", tag: "", sideTag: "", note: "", isPopular: false, isActive: true };
 
-function Section({ title, children, hint }: { title: string; children: React.ReactNode; hint?: string }) {
+function Section({
+  title,
+  children,
+  hint,
+  optional,
+  open,
+}: {
+  title: string;
+  children: React.ReactNode;
+  hint?: string;
+  /** Extras most products don't need: folded away unless `open` (the product already uses them). */
+  optional?: boolean;
+  open?: boolean;
+}) {
+  if (optional) {
+    return (
+      <details className="group rounded-xl bg-card shadow-card" open={open} aria-label={title}>
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 py-3">
+          <span className="text-label-lg font-bold text-navy">
+            {title} <span className="ml-1 text-label-sm font-normal text-ink-subtle">Optional</span>
+          </span>
+          <span aria-hidden className="text-ink-muted transition-transform group-open:rotate-180">
+            ▾
+          </span>
+        </summary>
+        <div className="flex flex-col gap-3 px-4 pb-4">
+          {hint ? <p className="text-body-sm text-ink-muted">{hint}</p> : null}
+          {children}
+        </div>
+      </details>
+    );
+  }
   return (
     <section className="flex flex-col gap-3 rounded-xl bg-card p-4 shadow-card" aria-label={title}>
       <div>
@@ -274,7 +305,31 @@ export function ProductEditor({
         ) : null}
       </Section>
 
+      <Section title={hubs.length > 1 ? "Stock per hub" : "Stock"} hint="On hand = physical units. Units reserved for open orders can't be removed.">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          {hubs.map((h) => {
+            const i = stock.findIndex((s) => s.hubId === h.id);
+            const row = i >= 0 ? stock[i]! : { hubId: h.id, onHand: 0, threshold: 10 };
+            const update = (patch: Partial<typeof row>) =>
+              set("stock", i >= 0 ? stock.map((s, j) => (j === i ? { ...s, ...patch } : s)) : [...stock, { ...row, ...patch }]);
+            return (
+              <fieldset key={h.id} className="flex flex-col gap-2 rounded-lg border border-line p-3">
+                <legend className={hubs.length > 1 ? "px-1 text-label-md font-bold text-navy" : "sr-only"}>{h.name}</legend>
+                <Field label="On hand" hint={reserved[h.id] ? `${reserved[h.id]} reserved` : undefined}>
+                  {({ id, describedBy }) => <Input id={id} type="number" min={reserved[h.id] ?? 0} value={String(row.onHand)} aria-describedby={describedBy} onChange={(e) => update({ onHand: Number(e.target.value) })} />}
+                </Field>
+                <Field label="Low-stock alert at">
+                  {({ id }) => <Input id={id} type="number" min={0} value={String(row.threshold)} onChange={(e) => update({ threshold: Number(e.target.value) })} />}
+                </Field>
+              </fieldset>
+            );
+          })}
+        </div>
+      </Section>
+
       <Section
+        optional
+        open={Boolean(v.videoUrl)}
         title="Demo video"
         hint="Already posted the video on social media? Just paste its link here. There's no need to upload it again."
       >
@@ -297,7 +352,7 @@ export function ProductEditor({
         <VideoLinkStatus url={v.videoUrl ?? ""} />
       </Section>
 
-      <Section title="Bundles (multi-packs)" hint="Each bundle is priced in the database and recomputed at checkout. A promo price needs a real end date; after it, the regular price applies automatically.">
+      <Section optional open={bundles.length > 0} title="Bundles (multi-packs)" hint="Each bundle is priced in the database and recomputed at checkout. A promo price needs a real end date; after it, the regular price applies automatically.">
         {err("bundles") ? (
           <p role="alert" className="text-body-sm font-semibold text-urgent">
             {err("bundles")}
@@ -366,7 +421,7 @@ export function ProductEditor({
         </Button>
       </Section>
 
-      <Section title="Free gift" hint="Shown only while it's live. Leave the end date empty for an ongoing gift.">
+      <Section optional open={Boolean(v.gift)} title="Free gift" hint="Shown only while it's live. Leave the end date empty for an ongoing gift.">
         <label className="flex min-h-10 items-center gap-2 text-label-md">
           <input
             type="checkbox"
@@ -410,7 +465,7 @@ export function ProductEditor({
         ) : null}
       </Section>
 
-      <Section title="Feature blocks" hint="Icon (Material Symbols name), title and a short explanation.">
+      <Section optional open={features.length > 0} title="Feature blocks" hint="Icon (Material Symbols name), title and a short explanation.">
         {features.map((f, i) => (
           <div key={i} className="grid grid-cols-1 gap-2 rounded-lg border border-line p-3 sm:grid-cols-6" data-testid="feature-editor">
             <Field label="Icon" className="sm:col-span-1">
@@ -435,7 +490,7 @@ export function ProductEditor({
         </Button>
       </Section>
 
-      <Section title="Specifications">
+      <Section optional open={specs.length > 0} title="Specifications">
         {specs.map((s, i) => (
           <div key={i} className="flex items-end gap-2">
             <Field label="Label" className="flex-1">
@@ -452,7 +507,7 @@ export function ProductEditor({
         </Button>
       </Section>
 
-      <Section title="FAQs">
+      <Section optional open={faqs.length > 0} title="FAQs">
         {faqs.map((f, i) => (
           <div key={i} className="flex flex-col gap-2 rounded-lg border border-line p-3">
             <Field label="Question" error={err(`faqs.${i}.question`)}>
@@ -474,29 +529,7 @@ export function ProductEditor({
         </Button>
       </Section>
 
-      <Section title={hubs.length > 1 ? "Stock per hub" : "Stock"} hint="On hand = physical units. Units reserved for open orders can't be removed.">
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          {hubs.map((h) => {
-            const i = stock.findIndex((s) => s.hubId === h.id);
-            const row = i >= 0 ? stock[i]! : { hubId: h.id, onHand: 0, threshold: 10 };
-            const update = (patch: Partial<typeof row>) =>
-              set("stock", i >= 0 ? stock.map((s, j) => (j === i ? { ...s, ...patch } : s)) : [...stock, { ...row, ...patch }]);
-            return (
-              <fieldset key={h.id} className="flex flex-col gap-2 rounded-lg border border-line p-3">
-                <legend className={hubs.length > 1 ? "px-1 text-label-md font-bold text-navy" : "sr-only"}>{h.name}</legend>
-                <Field label="On hand" hint={reserved[h.id] ? `${reserved[h.id]} reserved` : undefined}>
-                  {({ id, describedBy }) => <Input id={id} type="number" min={reserved[h.id] ?? 0} value={String(row.onHand)} aria-describedby={describedBy} onChange={(e) => update({ onHand: Number(e.target.value) })} />}
-                </Field>
-                <Field label="Low-stock alert at">
-                  {({ id }) => <Input id={id} type="number" min={0} value={String(row.threshold)} onChange={(e) => update({ threshold: Number(e.target.value) })} />}
-                </Field>
-              </fieldset>
-            );
-          })}
-        </div>
-      </Section>
-
-      <Section title="Merchandising" hint="Short copy on product cards. Words only — never invented numbers.">
+      <Section optional open={Boolean(v.imageBadge || v.perkText || v.deliveryNote)} title="Product card text" hint="Short copy on product cards. Words only — never invented numbers.">
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           <Field label="Image badge">{({ id }) => <Input id={id} value={v.imageBadge ?? ""} placeholder="Selling Fast" onChange={(e) => set("imageBadge", e.target.value)} />}</Field>
           <Field label="Badge style">
@@ -532,7 +565,7 @@ export function ProductEditor({
         </div>
       </Section>
 
-      <Section title="Search & SEO">
+      <Section optional title="Search & SEO">
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <Field label="SEO title" hint="Up to 70 characters" error={err("seoTitle")}>
             {({ id, describedBy }) => <Input id={id} value={v.seoTitle ?? ""} aria-describedby={describedBy} onChange={(e) => set("seoTitle", e.target.value)} />}

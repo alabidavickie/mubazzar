@@ -23,7 +23,9 @@ test("admin: product + bundles → landing page → publish → live", async ({ 
   await price.getByRole("textbox", { name: "Price (₦)", exact: true }).fill("12,000");
   await price.getByLabel(/Compare-at price/).fill("15,000");
 
-  const bundles = admin.getByRole("region", { name: /Bundles/ });
+  // Optional sections are folded away until opened.
+  const bundles = admin.locator('details[aria-label^="Bundles"]');
+  await bundles.evaluate((d) => ((d as HTMLDetailsElement).open = true));
   await bundles.getByRole("button", { name: "Add bundle" }).click();
   const b1 = admin.getByTestId("bundle-editor").nth(0);
   await b1.getByLabel("Bundle name").fill("1x Mini Fan");
